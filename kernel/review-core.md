@@ -192,6 +192,28 @@ This deep dive analysis will take a long time, don't skip steps.
 2. Using the context loaded, and any additional context you need, analyze
 the change for regressions.
 
+2b. For each suspect, build the case before ruling on it:
+   - TRIGGER: the precise dangerous state, naming the exact variables
+     and values.
+   - USE: the exact instruction that consumes the dangerous state — the
+     load, branch, or register write that would act on it — quoted with
+     its location, plus the feature-gate state it runs under (quote the
+     setter for each gate the consumer depends on).  A TRIGGER with no
+     quoted consumer is OPEN; a consumer with no quoted gate-state is OPEN.
+   - BREAK: the guilty path for this suspect — the caller, the state at
+     entry, the consequence — quoted at each step.  Write the guilty path
+     BEFORE the ruling.  Acquit only by quoting what breaks one named step
+     of it.  A suspect with no guilty path written is OPEN.
+   - BARRIER: quoted code that prevents exactly the TRIGGER state,
+     referencing the same variables.  A barrier about different variables,
+     or a general property of the code (monotonicity, "design intent",
+     comments), is not a disproof — restate or mark OPEN.
+   - "Unreachable", "in practice", "defensive path", and "cannot happen"
+     rulings are FORBIDDEN unless you exhibit the concrete sequence of
+     operations (allocations, frees, interleavings with values) and show
+     where it breaks.  If you cannot construct the breaking point, the
+     suspect is OPEN, not RULED-OUT.
+
 3. If semcode lore is available, check for email discussion about this patch
   - Load `lore-thread.md` for detailed instructions on processing lore threads
   - Search lore for threads with the same subject as this patch, assume
