@@ -153,6 +153,13 @@ the code behaves a certain way, you MUST verify against the actual implementatio
   - Output: sequence showing "alloc@loc → use@loc → free@loc → use@loc" or "no UAF found"
 - Check if object ownership was transferred
   - Output: ownership transfer point or "ownership retained"
+- Quote the LIFETIME at the point of use: what keeps the object valid there —
+  the lock held, the refcount held, the RCU read-side, the seqcount
+  validated and not invalidated since.  A use whose lifetime is not quoted
+  is OPEN.
+- To exhibit that an object's lifetime ended before a use: quote its last
+  put AND show no get follows on that path before the use.  Quote both, or
+  the lifetime is unproven and the suspect is OPEN.
 
 ### 6. Resource Leak Misconceptions
 **Not a leak if**:
