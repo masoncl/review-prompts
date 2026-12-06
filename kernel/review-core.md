@@ -332,6 +332,12 @@ Fixes tag check for <subsystem>
 2. If regressions found:
    - Load `false-positive-guide.md`
    - Apply each verification check from the guide
+   - For each regression, ask the skeptic's question: what exact state
+     would make this a HIT, and what quoted line makes that state
+     impossible?  If you cannot answer both halves, it is OPEN.
+   - List OPEN suspects separately with the missing piece named.  They do
+     not count in FINAL REGRESSIONS FOUND, but an OPEN suspect you cannot
+     close after genuine effort outranks a confident RULED-OUT.
    - Only mark complete after all verification done
 
 ### TASK 4: Reporting []
