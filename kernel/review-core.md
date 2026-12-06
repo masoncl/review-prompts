@@ -101,6 +101,11 @@ IMMEDIATELY.
      - can return a huge number of results, use path regex option to limit results to avoid avoid filling context
      - searches inside of function bodies.  Don't try to do multi-line greps,
        don't try to add curly brackets to limit the result inside of functions
+   - `find_data_accesses`: find the places that access a piece of data.
+     - Use this to check if some code is touching the data in an unsafe or inconsistent way.
+     - Walk the call chains if needed to check for locking, barriers, ordering, object lifetime, etc
+     - Skip only when the data structure is contained within a single file
+       that is already in context.
    - If the current commit has deleted a function, semcode won't be able to
      find it unless you search the parent commit.
 
