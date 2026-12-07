@@ -63,6 +63,9 @@ IMMEDIATELY.
   - Don't discard function or type context if you'll use it later on
 - Exception: Keep all context for Task 4 reporting if regressions found
 - Report any context obtained outside semcode MCP tools
+- Prompt files named by these instructions live in ./prompts/ in the work
+  directory. Load them as instructed; never work around their absence by
+  improvising their content.
 
 1. Plan your initial context gathering phase after finding the diff and before making any additional tool calls
    - Before gathering context
