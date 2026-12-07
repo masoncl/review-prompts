@@ -192,6 +192,13 @@ This deep dive analysis will take a long time, don't skip steps.
 2. Using the context loaded, and any additional context you need, analyze
 the change for regressions.
 
+2a. Walk the object lifecycle phase by phase — create, share, release.
+   Quote the handler for every phase or mark it MISSING.  Suspects first:
+   one falsifiable claim each, function-named.  Then one ruling per
+   suspect: HIT (quote the mechanism) or RULED-OUT (quote the disproof).
+   A NO-BUG verdict must quote the release covering every allocation path,
+   and name any path left uncovered as MISSING.  No verdict without quotes.
+
 2b. For each suspect, build the case before ruling on it:
    - TRIGGER: the precise dangerous state, naming the exact variables
      and values.
