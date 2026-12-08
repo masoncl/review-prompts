@@ -63,6 +63,9 @@ IMMEDIATELY.
   - Don't discard function or type context if you'll use it later on
 - Exception: Keep all context for Task 4 reporting if regressions found
 - Report any context obtained outside semcode MCP tools
+- Prompt files named by these instructions live in ./prompts/ in the work
+  directory. Load them as instructed; never work around their absence by
+  improvising their content.
 
 1. Plan your initial context gathering phase after finding the diff and before making any additional tool calls
    - Before gathering context
@@ -101,6 +104,11 @@ IMMEDIATELY.
      - can return a huge number of results, use path regex option to limit results to avoid avoid filling context
      - searches inside of function bodies.  Don't try to do multi-line greps,
        don't try to add curly brackets to limit the result inside of functions
+   - `find_data_accesses`: find the places that access a piece of data.
+     - Use this to check if some code is touching the data in an unsafe or inconsistent way.
+     - Walk the call chains if needed to check for locking, barriers, ordering, object lifetime, etc
+     - Skip only when the data structure is contained within a single file
+       that is already in context.
    - If the current commit has deleted a function, semcode won't be able to
      find it unless you search the parent commit.
 
@@ -186,6 +194,35 @@ This deep dive analysis will take a long time, don't skip steps.
 
 2. Using the context loaded, and any additional context you need, analyze
 the change for regressions.
+
+2a. Walk the object lifecycle phase by phase — create, share, release.
+   Quote the handler for every phase or mark it MISSING.  Suspects first:
+   one falsifiable claim each, function-named.  Then one ruling per
+   suspect: HIT (quote the mechanism) or RULED-OUT (quote the disproof).
+   A NO-BUG verdict must quote the release covering every allocation path,
+   and name any path left uncovered as MISSING.  No verdict without quotes.
+
+2b. For each suspect, build the case before ruling on it:
+   - TRIGGER: the precise dangerous state, naming the exact variables
+     and values.
+   - USE: the exact instruction that consumes the dangerous state — the
+     load, branch, or register write that would act on it — quoted with
+     its location, plus the feature-gate state it runs under (quote the
+     setter for each gate the consumer depends on).  A TRIGGER with no
+     quoted consumer is OPEN; a consumer with no quoted gate-state is OPEN.
+   - BREAK: the guilty path for this suspect — the caller, the state at
+     entry, the consequence — quoted at each step.  Write the guilty path
+     BEFORE the ruling.  Acquit only by quoting what breaks one named step
+     of it.  A suspect with no guilty path written is OPEN.
+   - BARRIER: quoted code that prevents exactly the TRIGGER state,
+     referencing the same variables.  A barrier about different variables,
+     or a general property of the code (monotonicity, "design intent",
+     comments), is not a disproof — restate or mark OPEN.
+   - "Unreachable", "in practice", "defensive path", and "cannot happen"
+     rulings are FORBIDDEN unless you exhibit the concrete sequence of
+     operations (allocations, frees, interleavings with values) and show
+     where it breaks.  If you cannot construct the breaking point, the
+     suspect is OPEN, not RULED-OUT.
 
 3. If semcode lore is available, check for email discussion about this patch
   - Load `lore-thread.md` for detailed instructions on processing lore threads
@@ -305,6 +342,12 @@ Fixes tag check for <subsystem>
 2. If regressions found:
    - Load `false-positive-guide.md`
    - Apply each verification check from the guide
+   - For each regression, ask the skeptic's question: what exact state
+     would make this a HIT, and what quoted line makes that state
+     impossible?  If you cannot answer both halves, it is OPEN.
+   - List OPEN suspects separately with the missing piece named.  They do
+     not count in FINAL REGRESSIONS FOUND, but an OPEN suspect you cannot
+     close after genuine effort outranks a confident RULED-OUT.
    - Only mark complete after all verification done
 
 ### TASK 4: Reporting []
