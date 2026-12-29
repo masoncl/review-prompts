@@ -84,21 +84,28 @@ A Fedora package review typically checks:
 - The Spec URL and SRPM URL on a review bug often point to a COPR
   build's `srpm-builds/` directory
   (`https://download.copr.fedorainfracloud.org/results/<owner>/<project>/srpm-builds/<build id>/`).
-  Those links give 404 once COPR has moved the build to Pulp, which
-  does not mean the package was deleted. The API's
+  Those links give 404 for older builds as well as for builds moved to
+  Pulp, which does not mean the package was deleted. The API's
   `source_package.url` (`/api_3/build/<id>`) is the same dead link,
   and `copr-cli download-build <id> -r srpm-builds` downloads nothing
   without reporting an error
-- The SRPM is still in Pulp, under each of the build's chroots:
+- Fetch the SRPM from the build's directory in one of its chroots,
+  with the build ID from the dead link:
+  `https://download.copr.fedorainfracloud.org/results/<owner>/<project>/<chroot>/<build id>-<package>/<name>-<version>-<release>.src.rpm`.
+  For a build moved to Pulp it redirects there, so use `curl -L`; an
+  older build that was never moved is served from it directly. A
+  group owner keeps its `@` (`@fedora-review`)
+- Knowing only the owner, project and file name, look in Pulp
+  directly:
   `https://packages.redhat.com/api/pulp-content/public-copr/<owner>/<project>/<chroot>/Packages/<first letter of the file name, lower case>/<name>-<version>-<release>.src.rpm`.
-  It redirects, so fetch it with `curl -L`. A group owner keeps its
-  `@` (`@fedora-review`)
+  Older builds are not there
 - The dist tag follows the chroot, so the file name differs between
   chroots while the review bug's link names only one: the same build
   is `.fc46` under `fedora-rawhide-x86_64` and `.fc45` under
   `fedora-45-x86_64`. The API lists the build's chroots (`.chroots`)
 - The linked spec is gone too; read it from the SRPM
-- Checked in November and December 2026, e.g. on rhbz#2593199
+- Checked in November and December 2026, e.g. on rhbz#2593199 (moved
+  to Pulp) and rhbz#2422277 (an April 2026 build, not in Pulp)
 
 ## AI-Assisted Contributions
 
