@@ -74,6 +74,9 @@ Load the topic file that matches the phase:
 ### copr
 - Per-chroot `builder-live.log` contains the whole mock run;
   `backend.log` covers infrastructure issues (timeouts, failed downloads)
+- A build's SRPM link under `srpm-builds/` gives 404 once the build has
+  moved to Pulp; see "COPR Links in Review Requests" in
+  `distro/fedora.md` for where the SRPM is then
 
 ## DEBUG.3: Reproduce
 

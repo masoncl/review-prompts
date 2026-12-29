@@ -80,6 +80,26 @@ A Fedora package review typically checks:
 - Exemptions beyond the listed cases are granted by the Packaging
   Committee; ask there rather than assuming one applies
 
+### COPR Links in Review Requests
+- The Spec URL and SRPM URL on a review bug often point to a COPR
+  build's `srpm-builds/` directory
+  (`https://download.copr.fedorainfracloud.org/results/<owner>/<project>/srpm-builds/<build id>/`).
+  Those links give 404 once COPR has moved the build to Pulp, which
+  does not mean the package was deleted. The API's
+  `source_package.url` (`/api_3/build/<id>`) is the same dead link,
+  and `copr-cli download-build <id> -r srpm-builds` downloads nothing
+  without reporting an error
+- The SRPM is still in Pulp, under each of the build's chroots:
+  `https://packages.redhat.com/api/pulp-content/public-copr/<owner>/<project>/<chroot>/Packages/<first letter of the file name, lower case>/<name>-<version>-<release>.src.rpm`.
+  It redirects, so fetch it with `curl -L`. A group owner keeps its
+  `@` (`@fedora-review`)
+- The dist tag follows the chroot, so the file name differs between
+  chroots while the review bug's link names only one: the same build
+  is `.fc46` under `fedora-rawhide-x86_64` and `.fc45` under
+  `fedora-45-x86_64`. The API lists the build's chroots (`.chroots`)
+- The linked spec is gone too; read it from the SRPM
+- Checked in November and December 2026, e.g. on rhbz#2593199
+
 ## AI-Assisted Contributions
 
 Fedora's AI-Assisted Contributions Policy (Fedora Council, v1.0,
