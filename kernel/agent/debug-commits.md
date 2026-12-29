@@ -131,6 +131,17 @@ For each candidate commit:
 Search lore.kernel.org for related discussions using lore_search with
 subject, body, and symbol patterns.
 
+If `lore_search` is unavailable or misses relevant discussions and a local
+lei index is already configured, optionally search that index first:
+
+```sh
+lei q --no-import-remote -f jsonl 's:"<patch subject>"'
+```
+
+Replace the placeholder with a relevant subject or use a symbol query. This
+search only covers the local index. If it is unavailable or incomplete, use
+the available Lore search tools for the remaining discussion.
+
 Use dig(commit=sha) for candidate commits to find their mailing list
 discussion.
 
