@@ -13,7 +13,7 @@ Load when patch touches:
 | Macro | Calls | Safe for NULL? |
 |-------|-------|----------------|
 | `_cleanup_free_` | `free()` | Yes |
-| `_cleanup_close_` | `safe_close()` | Yes (-EBADF) |
+| `_cleanup_close_` | `safe_close()` | Ignores negative FDs |
 | `_cleanup_fclose_` | `safe_fclose()` | Yes |
 | `_cleanup_closedir_` | `safe_closedir()` | Yes |
 | `_cleanup_hashmap_free_` | `hashmap_free()` | Yes |
@@ -52,12 +52,12 @@ if (!p)
         return -ENOMEM;  /* free(NULL) is safe */
 ```
 
-**Example - RISKY**:
+**Example - CORRECT**:
 ```c
 _cleanup_close_ int fd = -EBADF;  /* Initialize to invalid */
 fd = open(path, O_RDONLY);
 if (fd < 0)
-        return -errno;  /* safe_close(-EBADF) is safe */
+        return -errno;  /* open() returns -1; safe_close() ignores it */
 ```
 
 ### CLEANUP-002: LIFO Cleanup Order
@@ -112,10 +112,14 @@ _cleanup_free_ char *a = strdup("a");
 char *b = strdup("b");
 
 if (!a || !b)
-        goto cleanup;  /* WRONG: mixing patterns */
+        goto cleanup;  /* WRONG: mixing goto and cleanup attributes */
+
+free(b);
+return 0;
 
 cleanup:
         free(b);
+        return -ENOMEM;
 ```
 
 **Example - CORRECT** (all cleanup attributes):
@@ -130,10 +134,11 @@ if (!a || !b)
 ### CLEANUP-004: Ownership Transfer with TAKE_PTR/TAKE_FD
 **Risk**: Double-free, use-after-transfer
 
-**When to use TAKE_PTR()**:
+**When to transfer ownership with TAKE_PTR() or TAKE_FD()**:
 - Passing ownership to another structure
 - Returning ownership to caller
 - Storing in a container that will free it
+- Returning a file descriptor while preventing its cleanup with TAKE_FD()
 
 ```c
 _cleanup_free_ char *p = strdup("hello");
